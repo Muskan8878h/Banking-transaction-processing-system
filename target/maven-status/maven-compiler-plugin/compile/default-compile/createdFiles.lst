@@ -21,7 +21,6 @@ com\bank\banking_system\dto\AccountIdentity.class
 com\bank\banking_system\repository\AccountRepository.class
 com\bank\banking_system\service\TransactionService.class
 com\bank\banking_system\entity\User.class
-com\bank\banking_system\config\SecurityConfig.class
 com\bank\banking_system\controller\AccountController.class
 com\bank\banking_system\controller\ReportController.class
 com\bank\banking_system\entity\Customer.class

@@ -69,6 +69,12 @@ classpath:C:\Users\muska\.m2\repository\org\springframework\spring-beans\7.1.0\s
 classpath:C:\Users\muska\.m2\repository\org\springframework\spring-core\7.1.0\spring-core-7.1.0.jar	2076285:1795254055192
 classpath:C:\Users\muska\.m2\repository\commons-logging\commons-logging\1.4.0\commons-logging-1.4.0.jar	75828:1795254029718
 classpath:C:\Users\muska\.m2\repository\org\jspecify\jspecify\1.0.1\jspecify-1.0.1.jar	3064:1795254029728
+classpath:C:\Users\muska\.m2\repository\org\springframework\boot\spring-boot-starter-oauth2-resource-server\4.2.0\spring-boot-starter-oauth2-resource-server-4.2.0.jar	4808:1796631829607
+classpath:C:\Users\muska\.m2\repository\org\springframework\boot\spring-boot-security-oauth2-resource-server\4.2.0\spring-boot-security-oauth2-resource-server-4.2.0.jar	65131:1796631830265
+classpath:C:\Users\muska\.m2\repository\org\springframework\security\spring-security-oauth2-jose\7.2.0\spring-security-oauth2-jose-7.2.0.jar	152485:1796631830587
+classpath:C:\Users\muska\.m2\repository\org\springframework\security\spring-security-oauth2-core\7.2.0\spring-security-oauth2-core-7.2.0.jar	126523:1796631830593
+classpath:C:\Users\muska\.m2\repository\com\nimbusds\nimbus-jose-jwt\10.9.1\nimbus-jose-jwt-10.9.1.jar	813607:1796631831012
+classpath:C:\Users\muska\.m2\repository\org\springframework\security\spring-security-oauth2-resource-server\7.2.0\spring-security-oauth2-resource-server-7.2.0.jar	153780:1796631830366
 classpath:C:\Users\muska\.m2\repository\org\springframework\boot\spring-boot-web-server\4.2.0\spring-boot-web-server-4.2.0.jar	185845:1795254055088
 classpath:C:\Users\muska\.m2\repository\net\logstash\logback\logstash-logback-encoder\8.1\logstash-logback-encoder-8.1.jar	439973:1796272611936
 classpath:C:\Users\muska\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.21.8\jackson-databind-2.21.8.jar	1713950:1796272612319

@@ -1,0 +1,12 @@
+USE banking_schema_test;
+
+SELECT
+    tc.TABLE_NAME,
+    cc.CONSTRAINT_NAME,
+    cc.CHECK_CLAUSE
+FROM information_schema.TABLE_CONSTRAINTS tc
+JOIN information_schema.CHECK_CONSTRAINTS cc
+    ON tc.CONSTRAINT_SCHEMA = cc.CONSTRAINT_SCHEMA
+    AND tc.CONSTRAINT_NAME = cc.CONSTRAINT_NAME
+WHERE tc.CONSTRAINT_SCHEMA = 'banking_schema_test'
+AND tc.CONSTRAINT_TYPE = 'CHECK';

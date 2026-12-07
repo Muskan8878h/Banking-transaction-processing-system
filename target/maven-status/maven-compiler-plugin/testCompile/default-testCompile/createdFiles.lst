@@ -1,5 +1,5 @@
 com\bank\banking_system\TransactionDisplayTest.class
-com\bank\banking_system\BankingSystemApplicationTests.class
 com\bank\banking_system\IdempotencyTest.class
 com\bank\banking_system\PerformanceTest.class
+com\bank\banking_system\PagedRecordServiceTest.class
 com\bank\banking_system\ConcurrencyTest.class
