@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.bank.banking_system.AccountServiceValidationTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.342 s -- in com.bank.banking_system.AccountServiceValidationTest
