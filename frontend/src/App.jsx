@@ -1145,7 +1145,11 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
                         <td>{item.transactionId}</td>
                         <td>{displayValue(item.customerName)}</td>
                         <td>{displayValue(item.accountNumber)}</td>
-                        <td>{item.failureCategory}</td>
+                        <td>
+                          <span className="status-pill failure">
+                            {displayValue(item.failureCategory)}
+                          </span>
+                        </td>
                         <td>{item.failureReason}</td>
                         <td>{item.createdAt
                           ? new Date(item.createdAt).toLocaleString()
@@ -1376,7 +1380,15 @@ function AccountTable({
               <td>{displayValue(account.accountType)}</td>
               <td>₹ {formatBalance(account.balance)}</td>
               <td>
-                <span className="status-pill">{displayValue(account.status)}</span>
+                <span
+                  className={`status-pill ${
+                    account.status?.toUpperCase() === "INACTIVE"
+                      ? "inactive"
+                      : ""
+                  }`}
+                >
+                  {displayValue(account.status)}
+                </span>
               </td>
               <td>
                 {isAdmin && (
@@ -1430,14 +1442,20 @@ function CustomerTable({ customers, accounts }) {
                 <strong>{displayValue(customer.fullName)}</strong>
               </td>
               <td>
-                {accounts
-                  .filter(
-                    (account) =>
-                      String(account.customerId) === String(customer.id),
-                  )
-                  .map((account) => account.accountNumber)
-                  .filter(Boolean)
-                  .join(", ") || "—"}
+                <div
+                  aria-label={`Account numbers for ${displayValue(customer.fullName)}`}
+                  className="customer-account-list"
+                  tabIndex={0}
+                >
+                  {accounts
+                    .filter(
+                      (account) =>
+                        String(account.customerId) === String(customer.id),
+                    )
+                    .map((account) => account.accountNumber)
+                    .filter(Boolean)
+                    .join(", ") || "—"}
+                </div>
               </td>
               <td>{displayValue(customer.email)}</td>
               <td>{displayValue(customer.phone)}</td>
@@ -1491,7 +1509,13 @@ function TransactionTable({ transactions }) {
               </td>
               <td>₹ {formatBalance(transaction.amount)}</td>
               <td>
-                <span className="status-pill">
+                <span
+                  className={`status-pill ${
+                    transaction.status?.toUpperCase() === "FAILED"
+                      ? "failure"
+                      : ""
+                  }`}
+                >
                   {displayValue(transaction.status)}
                 </span>
               </td>
