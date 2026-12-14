@@ -64,6 +64,7 @@ const reportOptions = [
   },
 ];
 
+// Extracts a useful message from an API error response.
 const getErrorMessage = (error, fallback) => {
   const responseMessage =
     error.response?.data?.message ??
@@ -75,15 +76,18 @@ const getErrorMessage = (error, fallback) => {
     : fallback;
 };
 
+// Formats a balance with two decimal places.
 const formatBalance = (value) =>
   Number(value ?? 0).toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
+// Replaces missing display values with a dash.
 const displayValue = (value) =>
   value === null || value === undefined || value === "" ? "—" : String(value);
 
+// Combines a customer name and account number for display.
 const formatAccountIdentity = (customerName, accountNumber) => {
   const identity = [customerName, accountNumber]
     .filter((value) => typeof value === "string" && value.trim())
@@ -92,10 +96,12 @@ const formatAccountIdentity = (customerName, accountNumber) => {
   return identity || "—";
 };
 
+// Creates a unique ID for a transaction request.
 const createTransactionId = () =>
   globalThis.crypto?.randomUUID?.() ??
   `TX-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+// Renders the banking workspace and manages its application actions.
 function App() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -130,9 +136,11 @@ function App() {
 
 
   const isAdmin = user?.roles?.includes("ROLE_ADMIN") ?? false;
+  // Finds a loaded account by its database ID.
   const findAccountById = (accountId) =>
     accounts.find((account) => String(account.accountId) === String(accountId));
 
+  // Loads customer records for the admin workspace.
   const loadCustomers = async () => {
     try {
       const response = await api.get("/api/customers");
@@ -147,6 +155,7 @@ function App() {
   };
 
 
+// Loads one page of transaction history.
 const loadTransactionPage = async (page = 0) => {
   setIsLoading(true);
   setPageError("");
@@ -179,6 +188,7 @@ const loadTransactionPage = async (page = 0) => {
 
   const [auditRecords, setAuditRecords] = useState([]);
 
+  // Loads one page of audit records.
   const loadAuditRecords = async (page = 0) => {
     setIsLoading(true);
     setPageError("");
@@ -199,6 +209,7 @@ const loadTransactionPage = async (page = 0) => {
     }
   };
 
+  // Loads all accounts available to the current user.
   const loadAccounts = async (admin = isAdmin) => {
     setIsLoading(true);
     setPageError("");
@@ -223,11 +234,13 @@ const loadTransactionPage = async (page = 0) => {
     }
   };
 
+  // Refreshes transaction history from its first page.
   const loadTransactions = async () => {
     await loadTransactionPage(0);
   };
 
   
+  // Loads the selected admin report.
   const loadReport = async (report) => {
     setSelectedReport(report.id);
     setReports({});
@@ -249,6 +262,7 @@ const loadTransactionPage = async (page = 0) => {
     }
   };
 
+// Loads one page of failed transaction records.
 const loadFailedTransactions = async (page = failedPageNumber) => {
   setIsLoading(true);
   setPageError("");
@@ -275,6 +289,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
 };
 
 
+  // Authenticates the user and loads their initial workspace data.
   const handleLogin = async (event) => {
     event.preventDefault();
     setLoginError("");
@@ -312,6 +327,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
     }
   };
 
+  // Navigates to a page and loads any data it needs.
   const openPage = async (page) => {
     setActivePage(page);
     setNotice("");
@@ -337,6 +353,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
     }
   };
 
+  // Updates the customer form field changed by the user.
   const handleCustomerChange = (event) => {
     setCustomerForm((current) => ({
       ...current,
@@ -344,6 +361,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
     }));
   };
 
+  // Creates a customer and its login credentials.
   const handleAddCustomer = async (event) => {
     event.preventDefault();
     setIsSaving(true);
@@ -373,6 +391,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
     }
   };
 
+  // Creates an account for the selected customer.
   const handleAddAccount = async (event) => {
     event.preventDefault();
     setIsSaving(true);
@@ -398,6 +417,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
   };
 
 
+  // Changes an account's active status.
   const updateAccountStatus = async (accountId, status) => {
     try {
       await api.put(
@@ -414,6 +434,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
     }
   };
 
+  // Submits a deposit, withdrawal, or transfer request.
   const handleOperation = async (event) => {
     event.preventDefault();
     setIsSaving(true);
@@ -462,6 +483,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
     }
   };
 
+  // Clears the current user session and workspace data.
   const handleLogout = () => {
     delete api.defaults.headers.common.Authorization;
     setUser(null);
@@ -1272,6 +1294,7 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
   );
 }
 
+// Renders previous/next controls for a paginated list.
 function PaginationControls({
   pageNumber,
   totalPages,
@@ -1303,6 +1326,7 @@ function PaginationControls({
   );
 }
 
+// Slices a list into pages and renders its pagination controls.
 function PaginatedList({ items, pageSize = 10, children }) {
   const [page, setPage] = useState(0);
   const totalPages = Math.ceil(items.length / pageSize);
@@ -1323,6 +1347,7 @@ function PaginatedList({ items, pageSize = 10, children }) {
   );
 }
 
+// Renders account rows and administrator status actions.
 function AccountTable({
   accounts,
   isAdmin,
@@ -1380,6 +1405,7 @@ function AccountTable({
   );
 }
 
+// Renders customer details with their linked account numbers.
 function CustomerTable({ customers, accounts }) {
   if (customers.length === 0) {
     return <p className="empty-state">No customers found.</p>;
@@ -1424,6 +1450,7 @@ function CustomerTable({ customers, accounts }) {
   );
 }
 
+// Renders transaction history rows.
 function TransactionTable({ transactions }) {
   if (transactions.length === 0) {
     return <p className="empty-state">No transactions found.</p>;
@@ -1477,6 +1504,7 @@ function TransactionTable({ transactions }) {
   );
 }
 
+// Renders a transaction's customer and account identity.
 function AccountParty({ customerName, accountNumber }) {
   if (!customerName && !accountNumber) {
     return "—";
@@ -1494,6 +1522,7 @@ function AccountParty({ customerName, accountNumber }) {
   );
 }
 
+// Renders report rows using the fields present in the data.
 function ReportTable({ rows }) {
   if (!rows.length) {
     return <p className="empty-state">No records to display.</p>;

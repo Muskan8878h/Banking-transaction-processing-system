@@ -17,6 +17,7 @@ public class CustomerController {
 
     private final CustomerService customerService;
 
+    // Connects customer routes to the customer service.
     public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }

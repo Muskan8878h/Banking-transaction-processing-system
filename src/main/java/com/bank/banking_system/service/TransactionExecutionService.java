@@ -9,12 +9,14 @@ public class TransactionExecutionService {
 
     private final ExecutorService executor;
 
+    // Uses the configured worker pool to execute transactions.
     public TransactionExecutionService(
             ExecutorService transactionExecutor) {
 
         this.executor = transactionExecutor;
     }
 
+    // Runs a transaction task and propagates its failure to the caller.
     public <T> T execute(Callable<T> task) {
 
         try {

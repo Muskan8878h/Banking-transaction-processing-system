@@ -8,6 +8,7 @@ import java.util.concurrent.*;
 @Configuration
 public class TransactionExecutorConfig {
 
+    // Creates the bounded worker pool used to process transactions.
     @Bean(destroyMethod = "shutdown")
     public ExecutorService transactionExecutor() {
 

@@ -18,10 +18,12 @@ public class ReportController {
 
     private final ReportService reportService;
 
+    // Connects report routes to the report service.
     public ReportController(ReportService reportService) {
         this.reportService = reportService;
     }
 
+    // Rejects report requests from non-administrator users.
     private void checkAdmin(Authentication authentication) {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(authority ->
@@ -34,6 +36,7 @@ public class ReportController {
         }
     }
 
+    // Returns the accounts with the most transaction activity.
     @GetMapping("/top-accounts")
     public List<Map<String, Object>> topAccounts(
             Authentication authentication) {
@@ -41,6 +44,7 @@ public class ReportController {
         return reportService.getTopAccounts();
     }
 
+    // Returns failed-transaction totals grouped by reason.
     @GetMapping("/failed-transactions")
     public List<Map<String, Object>> failedTransactions(
             Authentication authentication) {
@@ -48,6 +52,7 @@ public class ReportController {
         return reportService.getFailedTransactions();
     }
 
+    // Returns transaction totals grouped by day.
     @GetMapping("/daily-transactions")
     public List<Map<String, Object>> dailyTransactions(
             Authentication authentication) {
@@ -55,6 +60,7 @@ public class ReportController {
         return reportService.getDailyTransactionReport();
     }
 
+    // Returns accounts that exceed the transaction-count threshold.
     @GetMapping("/accounts-above-limit")
     public List<Map<String, Object>> accountsAboveLimit(
             @RequestParam(defaultValue = "5") int minimumTransactions,
@@ -64,6 +70,7 @@ public class ReportController {
                 minimumTransactions);
     }
 
+    // Returns transaction history for the selected customer.
     @GetMapping("/customer/{customerId}")
     public List<Map<String, Object>> customerHistory(
             @PathVariable Long customerId,

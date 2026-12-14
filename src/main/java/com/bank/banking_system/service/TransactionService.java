@@ -32,6 +32,7 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
 
+    // Connects transaction queries with account identity lookups.
     public TransactionService(
             TransactionRepository transactionRepository,
             AccountRepository accountRepository) {
@@ -130,6 +131,7 @@ public class TransactionService {
                 transactions.getTotalElements());
     }
 
+    // Returns a page of transactions involving one account.
     public Page<TransactionView> getAccountTransactionsPage(
             Long accountId,
             int page,
@@ -140,6 +142,7 @@ public class TransactionService {
                         accountId, accountId, pageable));
     }
 
+    // Returns a page of transactions involving a customer's accounts.
     public Page<TransactionView> getCustomerTransactionsPage(
             Long customerId,
             int page,
@@ -156,6 +159,7 @@ public class TransactionService {
                         accountIds, accountIds, pageable));
     }
 
+    // Validates page settings and orders results newest first.
     private Pageable createPageable(int page, int size) {
         if (page < 0 || size <= 0 || size > 100) {
             throw new IllegalArgumentException(
@@ -168,6 +172,7 @@ public class TransactionService {
                         .and(Sort.by(Sort.Direction.DESC, "transactionId")));
     }
 
+    // Converts transaction entities to views with account identities.
     private List<TransactionView> toViews(
             List<BankTransaction> transactions) {
 
@@ -199,6 +204,7 @@ public class TransactionService {
                 .toList();
     }
 
+    // Converts one transaction and its account identities to a view.
     private TransactionView toView(
             BankTransaction transaction,
             Map<Long, AccountIdentity> accountIdentities) {
@@ -227,6 +233,7 @@ public class TransactionService {
                 transaction.getProcessedAt());
     }
 
+    // Converts a transaction page while preserving its paging metadata.
     private Page<TransactionView> toViews(
             Page<BankTransaction> transactions) {
         return new PageImpl<>(

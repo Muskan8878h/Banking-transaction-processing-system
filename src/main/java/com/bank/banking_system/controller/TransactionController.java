@@ -24,6 +24,7 @@ public class TransactionController {
     private final TransactionService transactionService;
     private final AccountAccessService accountAccessService;
 
+    // Connects transaction routes to transaction and access services.
     public TransactionController(
             TransactionService transactionService,
             AccountAccessService accountAccessService) {
@@ -31,12 +32,14 @@ public class TransactionController {
         this.accountAccessService = accountAccessService;
     }
 
+    // Checks whether the authenticated user has the administrator role.
     private boolean isAdmin(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .anyMatch(authority ->
                         authority.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    // Rejects requests that require administrator access.
     private void requireAdmin(Authentication authentication) {
         if (!isAdmin(authentication)) {
             throw new ResponseStatusException(
@@ -68,6 +71,7 @@ public class TransactionController {
         return transactionService.getAccountTransactions(accountId);
     }
 
+    // Returns a customer's own transaction history as a page.
     @GetMapping("/my/page")
     public Page<TransactionView> getMyTransactionsPage(
             @RequestParam(defaultValue = "0") int page,

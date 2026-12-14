@@ -26,6 +26,7 @@ public class AccountController {
     private final AccountAccessService accountAccessService;
     private final TransactionExecutionService executionService;
 
+    // Connects the controller to account, access, and execution services.
     public AccountController(
         AccountService accountService,
         AccountAccessService accountAccessService,
@@ -81,6 +82,7 @@ public class AccountController {
         return accountService.getAccountById(id);
     }
     
+    // Updates an account's active status for administrators.
     @PutMapping("/{id}/status")
     public Account updateStatus(
         @PathVariable Long id,

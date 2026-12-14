@@ -43,12 +43,14 @@ public interface TransactionRepository
             LocalDateTime endDate
     );
 
+    // Pages transactions involving a source or destination account.
     Page<BankTransaction> findBySourceAccountIdOrDestinationAccountId(
             Long sourceAccountId,
             Long destinationAccountId,
             Pageable pageable
     );
 
+    // Pages transactions involving any of the supplied account IDs.
     Page<BankTransaction> findBySourceAccountIdInOrDestinationAccountIdIn(
             Collection<Long> sourceAccountIds,
             Collection<Long> destinationAccountIds,

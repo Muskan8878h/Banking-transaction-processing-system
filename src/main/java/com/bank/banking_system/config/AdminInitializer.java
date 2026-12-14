@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 public class AdminInitializer {
 
+    // Creates the initial admin account when credentials are configured.
     @Bean
     public ApplicationRunner createAdmin(
             UserRepository userRepository,

@@ -11,7 +11,9 @@ import java.util.List;
 public interface FailedTransactionRepository
         extends JpaRepository<FailedTransaction, Long> {
 
+    // Finds failed transactions in a given operation category.
     List<FailedTransaction> findByFailureCategory(String failureCategory);
 
+    // Lists failed transactions from newest to oldest.
     List<FailedTransaction> findAllByOrderByCreatedAtDesc();
 }

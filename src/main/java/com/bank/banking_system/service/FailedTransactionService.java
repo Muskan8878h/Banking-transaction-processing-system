@@ -26,6 +26,7 @@ public class FailedTransactionService {
     private final TransactionRepository transactionRepository;
     private final TransactionAuditService auditService;
 
+    // Connects failure, transaction, and audit persistence.
     public FailedTransactionService(
             FailedTransactionRepository failedRepository,
             TransactionRepository transactionRepository,
@@ -36,6 +37,7 @@ public class FailedTransactionService {
         this.auditService = auditService;
     }
 
+    // Saves the failed transaction, failure details, and audit record.
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordFailure(
         String transactionId,
@@ -104,11 +106,13 @@ public class FailedTransactionService {
         );
     }
 
+    // Returns all failed transactions from newest to oldest.
     @Transactional(readOnly = true)
     public List<FailedTransaction> getAllFailures() {
         return failedRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    // Returns a validated page of failed transaction records.
     @Transactional(readOnly = true)
     public Page<FailedTransaction> getFailuresPage(int page, int size) {
         if (page < 0 || size <= 0 || size > 100) {

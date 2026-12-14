@@ -17,11 +17,13 @@ public class TransactionAuditController {
 
     private final TransactionAuditService service;
 
+    // Connects audit routes to the audit service.
     public TransactionAuditController(
             TransactionAuditService service) {
         this.service = service;
     }
 
+    // Returns a page of audit records for administrators.
     @GetMapping
     public Page<TransactionAudit> getAll(
             @RequestParam(defaultValue = "0") int page,

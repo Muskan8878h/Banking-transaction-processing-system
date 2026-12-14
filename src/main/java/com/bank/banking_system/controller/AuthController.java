@@ -18,10 +18,12 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
 
+    // Sets up the authentication manager used by the login endpoint.
     public AuthController(AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
     }
 
+    // Authenticates credentials and returns the user's roles.
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
             @RequestBody LoginRequest request) {

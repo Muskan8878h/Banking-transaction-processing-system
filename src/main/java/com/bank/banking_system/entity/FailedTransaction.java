@@ -28,45 +28,56 @@ public class FailedTransaction {
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    // Creates an empty failed-transaction entity for persistence.
     public FailedTransaction() {
     }
 
+    // Returns this failure record's database ID.
     public Long getFailureId() {
         return failureId;
     }
 
+    // Returns the transaction ID linked to this failure.
     public String getTransactionId() {
         return transactionId;
     }
 
+    // Links this failure record to a transaction.
     public void setTransactionId(String transactionId) {
         this.transactionId = transactionId;
     }
 
+    // Returns the account ID involved in the failure.
     public Long getAccountId() {
         return accountId;
     }
 
+    // Sets the account ID involved in the failure.
     public void setAccountId(Long accountId) {
         this.accountId = accountId;
     }
 
+    // Returns the operation category for this failure.
     public String getFailureCategory() {
         return failureCategory;
     }
 
+    // Sets the operation category for this failure.
     public void setFailureCategory(String failureCategory) {
         this.failureCategory = failureCategory;
     }
 
+    // Returns the reason this transaction failed.
     public String getFailureReason() {
         return failureReason;
     }
 
+    // Sets the reason this transaction failed.
     public void setFailureReason(String failureReason) {
         this.failureReason = failureReason;
     }
 
+    // Returns when this failure record was created.
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

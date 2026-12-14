@@ -30,6 +30,7 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
     ////
+    // Configures which frontend origin and HTTP headers may call the API.
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -59,11 +60,13 @@ public class SecurityConfig {
     ////
 
 
+    // Provides BCrypt password hashing.
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Loads active application users for Spring Security authentication.
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepository) {
         return username -> {
@@ -80,12 +83,14 @@ public class SecurityConfig {
         };
     }
 
+    // Exposes Spring Security's configured authentication manager.
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
+    // Defines stateless authentication and route access rules.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {

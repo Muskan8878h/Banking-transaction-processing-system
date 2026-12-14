@@ -11,7 +11,9 @@ import java.util.List;
 public interface TransactionAuditRepository
         extends JpaRepository<TransactionAudit, Long> {
 
+    // Finds audit records for a transaction.
     List<TransactionAudit> findByTransactionId(String transactionId);
 
+    // Lists an account's audit records from newest to oldest.
     List<TransactionAudit> findByAccountIdOrderByCreatedAtDesc(Long accountId);
 }

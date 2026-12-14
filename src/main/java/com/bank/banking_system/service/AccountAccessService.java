@@ -17,6 +17,7 @@ public class AccountAccessService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
 
+    // Connects account and user lookups for ownership checks.
     public AccountAccessService(
             AccountRepository accountRepository,
             UserRepository userRepository) {

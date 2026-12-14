@@ -12,6 +12,7 @@ public class ReportService {
 
     private final JdbcTemplate jdbcTemplate;
 
+    // Connects report queries to the configured database.
     public ReportService(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }

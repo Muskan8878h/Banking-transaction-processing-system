@@ -40,6 +40,7 @@ public class AccountService {
     private final FailedTransactionService failedTransactionService;
     private final TransactionTemplate transactionTemplate;
 
+    // Connects account persistence and transaction handling services.
     public AccountService(
             AccountRepository accountRepository,
             CustomerRepository customerRepository,
@@ -56,10 +57,12 @@ public class AccountService {
         this.transactionTemplate = transactionTemplate;
     }
 
+    // Returns all bank accounts.
     public List<Account> getAllAccounts() {
         return accountRepository.findAll();
     }
 
+    // Returns all accounts belonging to a customer.
     public List<Account> getAccountsByCustomer(Long customerId) {
 
         if (!customerRepository.existsById(customerId)) {
@@ -128,6 +131,7 @@ public class AccountService {
         return accountRepository.save(account);
     }
 
+    // Finds an account by ID or reports that it is missing.
     public Account getAccountById(Long id) {
         return accountRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -135,6 +139,7 @@ public class AccountService {
                         "Account not found"));
     }
 
+    // Resolves a bank account number to its database ID.
     public Long getAccountIdByAccountNumber(String accountNumber) {
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new ResponseStatusException(
@@ -152,6 +157,7 @@ public class AccountService {
                         "Recipient account not found"));
     }
 
+    // Updates an account's active status.
     public Account updateAccountStatus(
         Long accountId,
         String status) {
@@ -179,6 +185,7 @@ public class AccountService {
         }
 
     // Validate transaction ID and check for duplicates
+    // Checks that a transaction ID is present, valid, and unused.
     private void validateTransactionId(String transactionId) {
 
         if (transactionId == null || transactionId.isBlank()) {
@@ -201,6 +208,7 @@ public class AccountService {
     }
 
     // Save transaction using the ID supplied by the client
+    // Persists a successful transaction and its audit record.
     private void saveTransaction(
             String transactionId,
             Long sourceId,
@@ -541,6 +549,7 @@ public class AccountService {
     }
 
 
+    // Rejects null, zero, or negative transaction amounts.
     private void validateAmount(BigDecimal amount, String operation) {
 
         if (amount == null ||
@@ -552,6 +561,7 @@ public class AccountService {
         }
     }
 
+    // Creates the standard conflict error for a duplicate transaction.
     private ResponseStatusException duplicateTransactionException() {
 
         return new ResponseStatusException(

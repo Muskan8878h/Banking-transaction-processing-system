@@ -16,11 +16,13 @@ public class TransactionAuditService {
 
     private final TransactionAuditRepository auditRepository;
 
+    // Connects audit operations to audit record persistence.
     public TransactionAuditService(
             TransactionAuditRepository auditRepository) {
         this.auditRepository = auditRepository;
     }
 
+    // Creates and stores an audit record for a transaction operation.
     public TransactionAudit saveAudit(
             String transactionId,
             Long accountId,
@@ -40,10 +42,12 @@ public class TransactionAuditService {
         return auditRepository.save(audit);
     }
 
+    // Returns all audit records.
     public List<TransactionAudit> getAllAudits() {
         return auditRepository.findAll();
     }
 
+    // Returns a validated page of audit records, newest first.
     public Page<TransactionAudit> getAuditPage(int page, int size) {
         if (page < 0 || size <= 0 || size > 100) {
             throw new IllegalArgumentException(
@@ -57,6 +61,7 @@ public class TransactionAuditService {
         return auditRepository.findAll(pageable);
     }
 
+    // Returns audit records for an account, newest first.
     public List<TransactionAudit> getAccountAudits(Long accountId) {
         return auditRepository
                 .findByAccountIdOrderByCreatedAtDesc(accountId);

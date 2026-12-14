@@ -27,6 +27,7 @@ public class FailedTransactionController {
     private final FailedTransactionService service;
     private final AccountRepository accountRepository;
 
+    // Connects failed-transaction routes to their data services.
     public FailedTransactionController(
             FailedTransactionService service,
             AccountRepository accountRepository) {
@@ -34,6 +35,7 @@ public class FailedTransactionController {
         this.accountRepository = accountRepository;
     }
 
+    // Returns a page of failed transactions for administrators.
     @GetMapping
     public Page<FailedTransactionView> getAll(
             @RequestParam(defaultValue = "0") int page,

@@ -21,6 +21,7 @@ public class CustomerService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    // Connects customer and user persistence with password encoding.
     public CustomerService(
             CustomerRepository customerRepository,
             UserRepository userRepository,
