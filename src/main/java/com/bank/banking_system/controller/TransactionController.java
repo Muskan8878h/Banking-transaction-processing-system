@@ -5,6 +5,7 @@ import com.bank.banking_system.dto.TransactionView;
 import com.bank.banking_system.service.TransactionService;
 import com.bank.banking_system.service.AccountAccessService;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -65,6 +66,17 @@ public class TransactionController {
         }
 
         return transactionService.getAccountTransactions(accountId);
+    }
+
+    @GetMapping("/my/page")
+    public Page<TransactionView> getMyTransactionsPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Authentication authentication) {
+        Long customerId = accountAccessService.getCustomerId(
+                authentication.getName());
+        return transactionService.getCustomerTransactionsPage(
+                customerId, page, size);
     }
 
     // Admin only
@@ -148,8 +160,7 @@ public class TransactionController {
 
     // Admin only
     @GetMapping("/page")
-    public org.springframework.data.domain.Page<TransactionView>
-            getTransactionsPage(
+    public Page<TransactionView> getTransactionsPage(
                     @RequestParam(defaultValue = "0") int page,
                     @RequestParam(defaultValue = "5") int size,
                     Authentication authentication) {

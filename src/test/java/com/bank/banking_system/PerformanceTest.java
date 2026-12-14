@@ -12,6 +12,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.*;
 
@@ -33,19 +34,19 @@ class PerformanceTest {
 
         int[] threadCounts = {1, 5, 10, 20};
 
-        System.out.println("\n========== BANKING PERFORMANCE TEST ==========");
+        System.out.println(
+                "\n| Worker threads | Transactions | Successful | Failed | "
+                        + "Duration (s) | Throughput (tx/s) |"
+        );
+        System.out.println("|---:|---:|---:|---:|---:|---:|");
 
         for (int threadCount : threadCounts) {
 
-            runTest(threadCount);
+            System.out.println(runTest(threadCount));
         }
-
-        System.out.println("\n========== PERFORMANCE TEST COMPLETED ==========");
     }
 
-    private void runTest(int threadCount) throws Exception {
-
-        System.out.println("\nTesting with " + threadCount + " threads...");
+    private String runTest(int threadCount) throws Exception {
 
         // Create one separate account for each worker thread.
         List<Long> accountIds = new ArrayList<>();
@@ -141,14 +142,16 @@ class PerformanceTest {
 
             double tps = totalSuccessful / totalSeconds;
 
-            System.out.println("------------------------------------");
-            System.out.println("Threads: " + threadCount);
-            System.out.println("Total Transactions: " + TOTAL_TRANSACTIONS);
-            System.out.println("Successful: " + totalSuccessful);
-            System.out.println("Failed: " + totalFailed);
-            System.out.printf("Execution Time: %.2f seconds%n", totalSeconds);
-            System.out.printf("TPS: %.2f transactions/second%n", tps);
-            System.out.println("------------------------------------");
+            return String.format(
+                    Locale.ROOT,
+                    "| %d | %,d | %,d | %,d | %.2f | %.2f |",
+                    threadCount,
+                    TOTAL_TRANSACTIONS,
+                    totalSuccessful,
+                    totalFailed,
+                    totalSeconds,
+                    tps
+            );
 
         } finally {
 

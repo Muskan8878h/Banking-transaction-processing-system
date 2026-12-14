@@ -130,6 +130,44 @@ public class TransactionService {
                 transactions.getTotalElements());
     }
 
+    public Page<TransactionView> getAccountTransactionsPage(
+            Long accountId,
+            int page,
+            int size) {
+        Pageable pageable = createPageable(page, size);
+        return toViews(transactionRepository
+                .findBySourceAccountIdOrDestinationAccountId(
+                        accountId, accountId, pageable));
+    }
+
+    public Page<TransactionView> getCustomerTransactionsPage(
+            Long customerId,
+            int page,
+            int size) {
+        Pageable pageable = createPageable(page, size);
+        List<Long> accountIds =
+                accountRepository.findAccountIdsByCustomerId(customerId);
+        if (accountIds.isEmpty()) {
+            return new PageImpl<>(List.of(), pageable, 0);
+        }
+
+        return toViews(transactionRepository
+                .findBySourceAccountIdInOrDestinationAccountIdIn(
+                        accountIds, accountIds, pageable));
+    }
+
+    private Pageable createPageable(int page, int size) {
+        if (page < 0 || size <= 0 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page must be 0 or greater and size must be between 1 and 100.");
+        }
+        return PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+                        .and(Sort.by(Sort.Direction.DESC, "transactionId")));
+    }
+
     private List<TransactionView> toViews(
             List<BankTransaction> transactions) {
 
@@ -165,10 +203,14 @@ public class TransactionService {
             BankTransaction transaction,
             Map<Long, AccountIdentity> accountIdentities) {
 
-        AccountIdentity source =
-                accountIdentities.get(transaction.getSourceAccountId());
+        AccountIdentity source = transaction.getSourceAccountId() == null
+                ? null
+                : accountIdentities.get(transaction.getSourceAccountId());
         AccountIdentity destination =
-                accountIdentities.get(transaction.getDestinationAccountId());
+                transaction.getDestinationAccountId() == null
+                        ? null
+                        : accountIdentities.get(
+                                transaction.getDestinationAccountId());
 
         return new TransactionView(
                 transaction.getTransactionId(),
@@ -183,6 +225,14 @@ public class TransactionService {
                 transaction.getChannel(),
                 transaction.getCreatedAt(),
                 transaction.getProcessedAt());
+    }
+
+    private Page<TransactionView> toViews(
+            Page<BankTransaction> transactions) {
+        return new PageImpl<>(
+                toViews(transactions.getContent()),
+                transactions.getPageable(),
+                transactions.getTotalElements());
     }
 
 }

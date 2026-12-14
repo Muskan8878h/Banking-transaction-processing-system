@@ -21,19 +21,28 @@ public class ReportService {
         String sql = """
             SELECT c.full_name AS customer_name,
                    a.account_number, a.account_type,
-                   COUNT(t.transaction_id) AS transaction_volume,
-                   COALESCE(SUM(t.amount), 0) AS total_transaction_amount
-            FROM accounts a
+                   totals.transaction_volume,
+                   totals.total_transaction_amount
+            FROM (
+                SELECT account_id,
+                       COUNT(*) AS transaction_volume,
+                       COALESCE(SUM(amount), 0) AS total_transaction_amount
+                FROM (
+                    SELECT source_account_id AS account_id, amount
+                    FROM transactions
+                    WHERE source_account_id IS NOT NULL
+                    UNION ALL
+                    SELECT destination_account_id AS account_id, amount
+                    FROM transactions
+                    WHERE destination_account_id IS NOT NULL
+                ) account_transactions
+                GROUP BY account_id
+                ORDER BY transaction_volume DESC
+                LIMIT 10
+            ) totals
+            JOIN accounts a ON a.account_id = totals.account_id
             JOIN customers c ON c.customer_id = a.customer_id
-            JOIN (
-                SELECT transaction_id, source_account_id AS account_id, amount
-                FROM transactions WHERE source_account_id IS NOT NULL
-                UNION ALL
-                SELECT transaction_id, destination_account_id AS account_id, amount
-                FROM transactions WHERE destination_account_id IS NOT NULL
-            ) t ON a.account_id = t.account_id
-            GROUP BY c.full_name, a.account_number, a.account_type
-            ORDER BY transaction_volume DESC
+            ORDER BY totals.transaction_volume DESC
             LIMIT 10
             """;
 
@@ -81,19 +90,24 @@ public class ReportService {
         String sql = """
             SELECT c.full_name AS customer_name,
                    a.account_number, a.account_type,
-                   COUNT(t.transaction_id) AS transaction_count
-            FROM accounts a
+                   totals.transaction_count
+            FROM (
+                SELECT account_id, COUNT(*) AS transaction_count
+                FROM (
+                    SELECT source_account_id AS account_id
+                    FROM transactions
+                    WHERE source_account_id IS NOT NULL
+                    UNION ALL
+                    SELECT destination_account_id AS account_id
+                    FROM transactions
+                    WHERE destination_account_id IS NOT NULL
+                ) account_transactions
+                GROUP BY account_id
+                HAVING COUNT(*) > ?
+            ) totals
+            JOIN accounts a ON a.account_id = totals.account_id
             JOIN customers c ON c.customer_id = a.customer_id
-            JOIN (
-                SELECT transaction_id, source_account_id AS account_id
-                FROM transactions WHERE source_account_id IS NOT NULL
-                UNION ALL
-                SELECT transaction_id, destination_account_id AS account_id
-                FROM transactions WHERE destination_account_id IS NOT NULL
-            ) t ON a.account_id = t.account_id
-            GROUP BY c.full_name, a.account_number, a.account_type
-            HAVING COUNT(t.transaction_id) > ?
-            ORDER BY transaction_count DESC
+            ORDER BY totals.transaction_count DESC
             """;
 
         return jdbcTemplate.queryForList(sql, minimumTransactions);

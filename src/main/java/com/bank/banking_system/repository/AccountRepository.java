@@ -3,6 +3,7 @@ package com.bank.banking_system.repository;
 
 import com.bank.banking_system.dto.AccountIdentity;
 import com.bank.banking_system.entity.Account;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.Lock;
@@ -37,5 +38,14 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     boolean existsByAccountNumber(String accountNumber);
 
     // Get all accounts of a customer
+    @EntityGraph(attributePaths = "customer")
+    @Override
+    List<Account> findAll();
+
+    @EntityGraph(attributePaths = "customer")
     List<Account> findByCustomer_Id(Long customerId);
+
+    @Query("SELECT a.accountId FROM Account a WHERE a.customer.id = :customerId")
+    List<Long> findAccountIdsByCustomerId(
+            @Param("customerId") Long customerId);
 }

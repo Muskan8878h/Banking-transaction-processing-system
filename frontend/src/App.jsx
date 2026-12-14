@@ -111,6 +111,10 @@ function App() {
   const [selectedReport, setSelectedReport] = useState(null);
 
   const [failedTransactions, setFailedTransactions] = useState([]);
+  const [failedPageNumber, setFailedPageNumber] = useState(0);
+  const [failedTotalPages, setFailedTotalPages] = useState(0);
+  const [auditPageNumber, setAuditPageNumber] = useState(0);
+  const [auditTotalPages, setAuditTotalPages] = useState(0);
 
   const [pageNumber, setPageNumber] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -149,7 +153,7 @@ const loadTransactionPage = async (page = 0) => {
 
   try {
     const response = await api.get(
-      "/api/transactions/page",
+      isAdmin ? "/api/transactions/page" : "/api/transactions/my/page",
       {
         params: {
           page,
@@ -175,14 +179,23 @@ const loadTransactionPage = async (page = 0) => {
 
   const [auditRecords, setAuditRecords] = useState([]);
 
-  const loadAuditRecords = async () => {
+  const loadAuditRecords = async (page = 0) => {
+    setIsLoading(true);
+    setPageError("");
+
     try {
-      const response = await api.get("/api/audit");
-      setAuditRecords(response.data);
+      const response = await api.get("/api/audit", {
+        params: { page, size: 20 },
+      });
+      setAuditRecords(response.data.content);
+      setAuditPageNumber(response.data.number);
+      setAuditTotalPages(response.data.totalPages);
     } catch (error) {
       setPageError(
         getErrorMessage(error, "Unable to load audit records.")
       );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -211,43 +224,7 @@ const loadTransactionPage = async (page = 0) => {
   };
 
   const loadTransactions = async () => {
-    if (isAdmin) {
-      await loadTransactionPage(0);
-      return;
-    }
-
-    setIsLoading(true);
-    setPageError("");
-
-    try {
-      const ownAccounts = accounts.length ? accounts : await loadAccounts(false);
-      const histories = await Promise.all(
-        ownAccounts.map((account) =>
-          api.get(`/api/transactions/account/${account.accountId}`),
-        ),
-      );
-      const allTransactions = histories.flatMap((response) => response.data);
-      const uniqueTransactions = [
-        ...new Map(
-          allTransactions.map((transaction) => [
-            transaction.transactionId,
-            transaction,
-          ]),
-        ).values(),
-      ];
-
-      uniqueTransactions.sort(
-        (first, second) =>
-          new Date(second.createdAt ?? 0) - new Date(first.createdAt ?? 0),
-      );
-      setTransactions(uniqueTransactions);
-    } catch (error) {
-      setPageError(
-        getErrorMessage(error, "Unable to load transactions. Please try again."),
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await loadTransactionPage(0);
   };
 
   
@@ -272,16 +249,18 @@ const loadTransactionPage = async (page = 0) => {
     }
   };
 
-const loadFailedTransactions = async () => {
+const loadFailedTransactions = async (page = failedPageNumber) => {
   setIsLoading(true);
   setPageError("");
 
   try {
-    const response = await api.get(
-      "/api/failed-transactions"
-    );
+    const response = await api.get("/api/failed-transactions", {
+      params: { page, size: 20 },
+    });
 
-    setFailedTransactions(response.data);
+    setFailedTransactions(response.data.content);
+    setFailedPageNumber(response.data.number);
+    setFailedTotalPages(response.data.totalPages);
 
   } catch (error) {
     setPageError(
@@ -313,11 +292,10 @@ const loadFailedTransactions = async () => {
       setActivePage("Dashboard");
 
       const admin = loggedInUser.roles?.includes("ROLE_ADMIN") ?? false;
-      await loadAccounts(admin);
       if (admin) {
-        await loadCustomers();
+        await Promise.all([loadAccounts(true), loadCustomers()]);
       } else {
-        await loadTransactions();
+        await Promise.all([loadAccounts(false), loadTransactionPage(0)]);
       }
     } catch (error) {
       delete api.defaults.auth;
@@ -342,9 +320,10 @@ const loadFailedTransactions = async () => {
     if (page === "Customers") {
       await Promise.all([loadCustomers(), loadAccounts(true)]);
     } else if (page === "Accounts") {
-      await loadAccounts();
       if (isAdmin) {
-        await loadCustomers();
+        await Promise.all([loadAccounts(), loadCustomers()]);
+      } else {
+        await loadAccounts();
       }
     } else if (page === "Transactions") {
       await loadTransactions();
@@ -1083,29 +1062,12 @@ const loadFailedTransactions = async () => {
                 </button>
               </div>
               <TransactionTable transactions={transactions} />
-              {isAdmin && (
-                <div className="pagination">
-                  <button
-                    className="button secondary"
-                    disabled={pageNumber === 0}
-                    onClick={() => loadTransactionPage(pageNumber - 1)}
-                  >
-                    Previous
-                  </button>
-
-                  <span>
-                    Page {totalPages === 0 ? 0 : pageNumber + 1} of {totalPages}
-                  </span>
-
-                  <button
-                    className="button secondary"
-                    disabled={pageNumber + 1 >= totalPages}
-                    onClick={() => loadTransactionPage(pageNumber + 1)}
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
+              <PaginationControls
+                pageNumber={pageNumber}
+                totalPages={totalPages}
+                onPageChange={loadTransactionPage}
+                disabled={isLoading}
+              />
             </section>
           )}
 
@@ -1120,7 +1082,8 @@ const loadFailedTransactions = async () => {
 
                 <button
                   className="button secondary"
-                  onClick={loadFailedTransactions}
+                  onClick={() => loadFailedTransactions(failedPageNumber)}
+                  disabled={isLoading}
                 >
                   Refresh
                 </button>
@@ -1164,13 +1127,31 @@ const loadFailedTransactions = async () => {
                   </tbody>
                 </table>
               </div>
+              <PaginationControls
+                pageNumber={failedPageNumber}
+                totalPages={failedTotalPages}
+                onPageChange={loadFailedTransactions}
+                disabled={isLoading}
+              />
             </section>
           )}
 
 
           {activePage === "Audit Trail" && isAdmin && (
             <section className="panel">
-              <h2>Transaction Audit Trail</h2>
+              <div className="panel-heading">
+                <div>
+                  <h2>Transaction Audit Trail</h2>
+                  <p>Audit records, newest first</p>
+                </div>
+                <button
+                  className="button secondary"
+                  onClick={() => loadAuditRecords(auditPageNumber)}
+                  disabled={isLoading}
+                >
+                  Refresh
+                </button>
+              </div>
 
               <div className="table-wrapper">
                 <table>
@@ -1214,6 +1195,12 @@ const loadFailedTransactions = async () => {
                   </tbody>
                 </table>
               </div>
+              <PaginationControls
+                pageNumber={auditPageNumber}
+                totalPages={auditTotalPages}
+                onPageChange={loadAuditRecords}
+                disabled={isLoading}
+              />
             </section>
           )}
 
@@ -1264,6 +1251,37 @@ const loadFailedTransactions = async () => {
           {isLoading && <p className="loading-indicator">Loading data…</p>}
         </div>
       </main>
+    </div>
+  );
+}
+
+function PaginationControls({
+  pageNumber,
+  totalPages,
+  onPageChange,
+  disabled,
+}) {
+  return (
+    <div className="pagination">
+      <button
+        className="button secondary"
+        type="button"
+        disabled={disabled || pageNumber <= 0}
+        onClick={() => onPageChange(pageNumber - 1)}
+      >
+        Previous
+      </button>
+      <span>
+        Page {totalPages === 0 ? 0 : pageNumber + 1} of {totalPages}
+      </span>
+      <button
+        className="button secondary"
+        type="button"
+        disabled={disabled || pageNumber + 1 >= totalPages}
+        onClick={() => onPageChange(pageNumber + 1)}
+      >
+        Next
+      </button>
     </div>
   );
 }

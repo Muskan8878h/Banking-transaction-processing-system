@@ -2,9 +2,12 @@
 package com.bank.banking_system.repository;
 
 import com.bank.banking_system.entity.BankTransaction;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.time.LocalDateTime;
 
@@ -38,5 +41,17 @@ public interface TransactionRepository
     List<BankTransaction> findByCreatedAtBetweenOrderByCreatedAtDesc(
             LocalDateTime startDate,
             LocalDateTime endDate
+    );
+
+    Page<BankTransaction> findBySourceAccountIdOrDestinationAccountId(
+            Long sourceAccountId,
+            Long destinationAccountId,
+            Pageable pageable
+    );
+
+    Page<BankTransaction> findBySourceAccountIdInOrDestinationAccountIdIn(
+            Collection<Long> sourceAccountIds,
+            Collection<Long> destinationAccountIds,
+            Pageable pageable
     );
 }

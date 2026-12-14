@@ -68,6 +68,10 @@ CREATE TABLE IF NOT EXISTS transactions (
 
     KEY idx_transaction_source (source_account_id),
     KEY idx_transaction_destination (destination_account_id),
+    KEY idx_transaction_source_created
+        (source_account_id, created_at),
+    KEY idx_transaction_destination_created
+        (destination_account_id, created_at),
     KEY idx_transaction_status (status),
     KEY idx_transaction_created (created_at),
     KEY idx_transaction_status_date_type

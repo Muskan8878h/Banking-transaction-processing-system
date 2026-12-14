@@ -3,6 +3,10 @@ package com.bank.banking_system.service;
 
 import com.bank.banking_system.entity.TransactionAudit;
 import com.bank.banking_system.repository.TransactionAuditRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -38,6 +42,19 @@ public class TransactionAuditService {
 
     public List<TransactionAudit> getAllAudits() {
         return auditRepository.findAll();
+    }
+
+    public Page<TransactionAudit> getAuditPage(int page, int size) {
+        if (page < 0 || size <= 0 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page must be 0 or greater and size must be between 1 and 100.");
+        }
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+                        .and(Sort.by(Sort.Direction.DESC, "auditId")));
+        return auditRepository.findAll(pageable);
     }
 
     public List<TransactionAudit> getAccountAudits(Long accountId) {

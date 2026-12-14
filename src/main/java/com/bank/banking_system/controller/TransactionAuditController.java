@@ -4,12 +4,11 @@ package com.bank.banking_system.controller;
 import com.bank.banking_system.entity.TransactionAudit;
 import com.bank.banking_system.service.TransactionAuditService;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/audit")
@@ -24,7 +23,9 @@ public class TransactionAuditController {
     }
 
     @GetMapping
-    public List<TransactionAudit> getAll(
+    public Page<TransactionAudit> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
             Authentication authentication) {
 
         boolean admin = authentication.getAuthorities()
@@ -39,6 +40,6 @@ public class TransactionAuditController {
             );
         }
 
-        return service.getAllAudits();
+        return service.getAuditPage(page, size);
     }
 }

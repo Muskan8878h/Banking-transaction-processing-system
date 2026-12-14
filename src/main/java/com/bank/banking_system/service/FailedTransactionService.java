@@ -6,6 +6,10 @@ import com.bank.banking_system.entity.FailedTransaction;
 import com.bank.banking_system.repository.TransactionRepository;
 import com.bank.banking_system.repository.FailedTransactionRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -103,5 +107,19 @@ public class FailedTransactionService {
     @Transactional(readOnly = true)
     public List<FailedTransaction> getAllFailures() {
         return failedRepository.findAllByOrderByCreatedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<FailedTransaction> getFailuresPage(int page, int size) {
+        if (page < 0 || size <= 0 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page must be 0 or greater and size must be between 1 and 100.");
+        }
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+                        .and(Sort.by(Sort.Direction.DESC, "failureId")));
+        return failedRepository.findAll(pageable);
     }
 }

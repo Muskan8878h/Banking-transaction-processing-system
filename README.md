@@ -154,11 +154,17 @@ handled by `POST /api/auth/login`; other routes require authentication.
 - Customer account: `GET /api/accounts/my`
 - Account operations: `/api/accounts/**` (ownership is checked for customers)
 - Account transaction history: `GET /api/transactions/account/{accountId}`
+- Paged transaction history: `GET /api/transactions/page` (admin) and
+  `GET /api/transactions/my/page` (customer)
 - Admin transaction, customer, and account management: `/api/transactions/**`,
   `/api/customers/**`, and admin account routes
 - Admin reports: `/api/reports/**`
 - Admin failed transactions and audit history: `/api/failed-transactions` and
   `/api/audit`
+
+Transaction, failed-transaction, and audit list endpoints accept zero-based
+`page` and `size` parameters and return a page object containing `content`,
+`number`, and `totalPages`.
 
 ## Configuration and security notes
 
@@ -175,4 +181,5 @@ handled by `POST /api/auth/login`; other routes require authentication.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [ER diagram](docs/ER_DIAGRAM.md)
+- [Performance matrix](docs/PERFORMANCE.md)
 - [Analysis notes](docs/EXPLAIN_ANALYSIS.md)
