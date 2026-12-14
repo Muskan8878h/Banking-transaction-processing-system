@@ -688,11 +688,15 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
                     View accounts
                   </button>
                 </div>
-                <AccountTable
-                  accounts={accounts}
-                  isAdmin={isAdmin}
-                  updateAccountStatus={updateAccountStatus}
-                />
+                <PaginatedList items={accounts}>
+                  {(pageAccounts) => (
+                    <AccountTable
+                      accounts={pageAccounts}
+                      isAdmin={isAdmin}
+                      updateAccountStatus={updateAccountStatus}
+                    />
+                  )}
+                </PaginatedList>
               </section>
             </section>
           )}
@@ -716,7 +720,14 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
                     Refresh
                   </button>
                 </div>
-                <CustomerTable customers={customers} accounts={accounts} />
+                <PaginatedList items={customers}>
+                  {(pageCustomers) => (
+                    <CustomerTable
+                      customers={pageCustomers}
+                      accounts={accounts}
+                    />
+                  )}
+                </PaginatedList>
               </section>
 
               <section className="panel">
@@ -820,11 +831,15 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
                     Refresh
                   </button>
                 </div>
-                <AccountTable
-                  accounts={accounts}
-                  isAdmin={isAdmin}
-                  updateAccountStatus={updateAccountStatus}
-                />
+                <PaginatedList items={accounts}>
+                  {(pageAccounts) => (
+                    <AccountTable
+                      accounts={pageAccounts}
+                      isAdmin={isAdmin}
+                      updateAccountStatus={updateAccountStatus}
+                    />
+                  )}
+                </PaginatedList>
               </section>
 
               {isAdmin && (
@@ -1237,7 +1252,9 @@ const loadFailedTransactions = async (page = failedPageNumber) => {
                       <p>{rows.length} records</p>
                     </div>
                   </div>
-                  <ReportTable rows={rows} />
+                  <PaginatedList items={rows}>
+                    {(pageRows) => <ReportTable rows={pageRows} />}
+                  </PaginatedList>
                 </div>
               ))}
               {Object.keys(reports).length === 0 && !isLoading && !pageError && (
@@ -1283,6 +1300,26 @@ function PaginationControls({
         Next
       </button>
     </div>
+  );
+}
+
+function PaginatedList({ items, pageSize = 10, children }) {
+  const [page, setPage] = useState(0);
+  const totalPages = Math.ceil(items.length / pageSize);
+  const pageNumber = Math.min(page, Math.max(totalPages - 1, 0));
+  const pageItems = items.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize);
+
+  return (
+    <>
+      {children(pageItems)}
+      {totalPages > 1 && (
+        <PaginationControls
+          pageNumber={pageNumber}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      )}
+    </>
   );
 }
 
