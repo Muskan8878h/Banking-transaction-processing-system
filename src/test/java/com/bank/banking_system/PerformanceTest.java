@@ -2,7 +2,9 @@
 package com.bank.banking_system;
 
 import com.bank.banking_system.entity.Account;
+import com.bank.banking_system.entity.Customer;
 import com.bank.banking_system.service.AccountService;
+import com.bank.banking_system.service.CustomerService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,9 @@ class PerformanceTest {
     @Autowired
     private AccountService accountService;
 
+    @Autowired
+    private CustomerService customerService;
+
     private static final int TOTAL_TRANSACTIONS = 50000;
 
     @Test
@@ -40,13 +45,19 @@ class PerformanceTest {
         );
         System.out.println("|---:|---:|---:|---:|---:|---:|");
 
+        Customer customer = new Customer();
+        customer.setFullName("Performance Test Customer");
+        customer.setEmail("performance-" + UUID.randomUUID() + "@example.com");
+        customer.setPhone(Long.toString(System.currentTimeMillis()));
+        Long customerId = customerService.createCustomer(customer).getId();
+
         for (int threadCount : threadCounts) {
 
-            System.out.println(runTest(threadCount));
+            System.out.println(runTest(customerId, threadCount));
         }
     }
 
-    private String runTest(int threadCount) throws Exception {
+    private String runTest(Long customerId, int threadCount) throws Exception {
 
         // Create one separate account for each worker thread.
         List<Long> accountIds = new ArrayList<>();
@@ -54,7 +65,7 @@ class PerformanceTest {
         for (int i = 0; i < threadCount; i++) {
 
             Account account = accountService.createAccount(
-                    1L,
+                    customerId,
                     "SAVINGS",
                     BigDecimal.ZERO
             );
