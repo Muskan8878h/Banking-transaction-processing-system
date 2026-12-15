@@ -50,7 +50,17 @@ erDiagram
         BIGINT account_id FK
         VARCHAR result
     }
+
+    style CUSTOMERS fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px
+    style USERS fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px
+    style ACCOUNTS fill:#F0FDF4,stroke:#22C55E,color:#14532D,stroke-width:2px
+    style TRANSACTIONS fill:#FFFBEB,stroke:#F59E0B,color:#78350F,stroke-width:2px
+    style FAILED_TRANSACTIONS fill:#FAF5FF,stroke:#A855F7,color:#581C87,stroke-width:2px
+    style TRANSACTION_AUDIT fill:#FAF5FF,stroke:#A855F7,color:#581C87,stroke-width:2px
 ```
+
+Entity colors group identity (blue), accounts (green), transactions (amber), and
+failure/audit records (purple).
 
 Customers may own multiple accounts. Each transaction can have an optional
 source and destination account; deposits and withdrawals may leave one side
